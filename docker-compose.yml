@@ -1,0 +1,65 @@
+services:
+  # ---------- Banco de dados Postgres ----------
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: secretpass
+      POSTGRES_DB: postgres
+    volumes:
+          - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    networks:
+      - appnet
+
+  # ---------- Backend Flask  ----------
+  backend:
+    build: .
+    image: guessgame-backend:1.0.0
+    restart: unless-stopped
+    environment:
+      # Lidas pelo Flask via app.config.from_prefixed_env() (prefixo FLASK_)
+      FLASK_DB_TYPE: postgres
+      FLASK_DB_HOST: db
+      FLASK_DB_PORT: "5432"
+      FLASK_DB_NAME: postgres
+      FLASK_DB_USER: postgres
+      FLASK_DB_PASSWORD: secretpass
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:5000/health')\""]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    deploy:
+      replicas: 3
+    networks:
+      - appnet
+
+  nginx:
+    build:
+      context: ./frontend
+      args:
+        REACT_APP_BACKEND_URL: /api
+    image: guessgame-frontend:1.0.0
+    restart: unless-stopped
+    ports:
+      - "8088:80"
+    depends_on:
+      - backend
+    networks:
+      - appnet
+
+volumes:
+  pgdata:
+
+networks:
+  appnet:
+    driver: bridge

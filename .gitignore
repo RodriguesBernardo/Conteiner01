@@ -1,0 +1,22 @@
+# dependencias e ambiente
+.venv
+.vscode
+
+# python
+*/__pycache__/*
+*.pyc
+*.pyo
+
+# node
+frontend/node_modules
+frontend/build
+
+# logs / artefatos temporarios
+logs.txt
+
+# banco local e artefatos
+db/*
+*.sqlite3
+bin/
+*.lock
+
