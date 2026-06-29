@@ -175,22 +175,3 @@ O NGINX passa a distribuir a carga entre as novas instâncias automaticamente.
     ├── .dockerignore
     └── src/, public/, package.json ...
 ```
-
----
-
-## Validação rápida via curl
-
-```bash
-# Frontend
-curl http://127.0.0.1:8088/
-
-# Criar um jogo
-curl -X POST http://127.0.0.1:8088/api/create \
-     -H "Content-Type: application/json" \
-     -d '{"password":"casa"}'
-
-# Adivinhar (substitua <game_id> pelo id retornado acima)
-curl -X POST http://127.0.0.1:8088/api/guess/<game_id> \
-     -H "Content-Type: application/json" \
-     -d '{"guess":"casa"}'
-```
